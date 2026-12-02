@@ -27,36 +27,13 @@ U-Net 不是与 CNN 并列的另一类模型，而是一种专门面向图像分
 
 ### 本项目的 U-Net 结构示意图
 
-文献示意图unet_architecture.png
-```mermaid
-flowchart LR
-    I[输入灰度图<br/>1 × 192 × 192] --> E1[编码器 1<br/>2 个 3×3 Conv<br/>8 通道]
-    E1 --> P1[2×2 最大池化]
-    P1 --> E2[编码器 2<br/>16 通道]
-    E2 --> P2[2×2 最大池化]
-    P2 --> E3[编码器 3<br/>32 通道]
-    E3 --> P3[2×2 最大池化]
-    P3 --> E4[编码器 4<br/>64 通道]
-    E4 --> P4[2×2 最大池化]
-    P4 --> B[瓶颈层<br/>128 通道]
-    B --> U4[双线性上采样]
-    E4 -. Skip connection .-> U4
-    U4 --> D4[解码器 4<br/>拼接后 Conv]
-    D4 --> U3[双线性上采样]
-    E3 -. Skip connection .-> U3
-    U3 --> D3[解码器 3]
-    D3 --> U2[双线性上采样]
-    E2 -. Skip connection .-> U2
-    U2 --> D2[解码器 2]
-    D2 --> U1[双线性上采样]
-    E1 -. Skip connection .-> U1
-    U1 --> D1[解码器 1]
-    D1 --> O[1×1 Conv<br/>输出分割 logits<br/>1 × 192 × 192]
-```
+![U-Net 结构示意图](unet_architecture.png)
+
+图中展示的是经典 U-Net 的编码器—解码器结构。本项目采用轻量化配置，具体通道数和输入尺寸以代码及下文说明为准。
 
 本项目中的具体参数为：每个卷积块包含两次 `3×3` 卷积、BatchNorm 和 ReLU；编码器通道数为 `8 → 16 → 32 → 64 → 128`；解码器使用双线性上采样；最后用 `1×1` 卷积输出一个前景通道。训练时输出是 logits，预测时经过 sigmoid 后以 `0.5` 为阈值生成 mask。
 
-## 目录怎么找
+## 项目结构
 
 - `main.py`：唯一主入口。
 - `data/raw/TN3K`：完整数据集，图像和对应 mask。
@@ -76,7 +53,7 @@ python main.py evaluate --experiment C
 python main.py predict --image data/raw/TN3K/test-image/0000.jpg
 ```
 
-已有权重时，前两条命令可以直接查看结果；预测图会写入 `results/predictions`。
+`prepare` 检查并生成预处理数据；`evaluate` 使用 C 组权重计算测试集指标；`predict` 对单张图像生成预测 mask 和叠加结果，输出写入 `results/predictions`。
 
 从头训练 C 组：
 
@@ -150,7 +127,7 @@ python src/plot_history.py
 
 ### 实验记录文件索引
 
-- `results/reference_run/comparison.md`：排版后的实验记录页面，建议老师优先阅读；
+- `results/reference_run/comparison.md`：排版后的实验记录页面，用于查看 A/B/C 三组实验说明和指标解释；
 - `results/reference_run/figures/comparison_chart.svg`：A/B/C 的 Dice、IoU 指标对比图；
 - `results/reference_run/figures/training_curves.png`：逐轮训练曲线图；
 - `results/reference_run/history/*_history.csv`：A/B/C 三组逐轮训练原始记录；
