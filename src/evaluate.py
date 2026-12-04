@@ -7,13 +7,14 @@ import math
 import torch
 from .data import make_loader
 from .model import UNet, per_image_metrics
-from .train import _device
+from .train import EXPERIMENTS, _device
 
 
 def evaluate(project_root, experiment="C", device="auto", batch_size=16):
     project_root = Path(project_root)
     target_device = _device(device)
-    model_path = project_root / "models" / ("best_model.pt" if experiment.upper() == "C" else f"{experiment}_best.pt")
+    experiment_name = EXPERIMENTS[experiment.upper()]["name"]
+    model_path = project_root / "models" / ("best_model.pt" if experiment.upper() == "C" else f"{experiment_name}_best.pt")
     state = torch.load(model_path, map_location=target_device, weights_only=True)
     model = UNet(state.get("config", {}).get("base_channels", 8)).to(target_device)
     model.load_state_dict(state["model"])
